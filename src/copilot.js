@@ -28,16 +28,61 @@ function consultSnapshot(run, topic, asset) {
   return unavailable;
 }
 
+function consultQuestion(run, question, selectedAsset) {
+  const explain = text => ({text,source:null,page:null});
+  let text=question.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    .replace(/[?!.,;:]+$/g,'').replace(/\s+/g,' ').trim();
+  if(!text) return explain('Escreva uma pergunta sobre fechamento, risco ou scanner.');
+  const assets=new Set();
+  text=text.replace(/\b(petr4|petrobras|vale3|vale)\b/g, name=>{
+    assets.add(name.startsWith('pet')?'PETR4':'VALE3');
+    return ' ativo ';
+  });
+  if(assets.size>1) return explain('Escolha um ativo por pergunta: PETR4 ou VALE3.');
+  const asset=assets.size ? [...assets][0] : selectedAsset;
+  if(/\b[a-z]{4}\d{1,2}\b/.test(text)) return explain('Esta consulta cobre PETR4 e VALE3.');
+  let date=null;
+  text=text.replace(/\b(\d{2})\/(\d{2})\/(\d{4})\b$/,(_,d,m,y)=>{
+    date=y+'-'+m+'-'+d;
+    return '';
+  });
+  // Match the entire request so unsupported qualifiers cannot silently change its meaning.
+  const phrase=text.replace(/\b(o|a|os|as|de|da|do|em|no|na|para|por|favor|ativo)\b/g,' ')
+    .replace(/\s+/g,' ').trim();
+  const intents=[
+    ['close',/^(?:(?:qual|quanto) (?:foi |e |era )?|mostre |me diga )?(?:(?:ultimo )?(?:preco (?:ajustado )?)?fechamento(?: ajustado)?|fechou)|^(?:como|quanto|quanto que) fechou$/],
+    ['risk',/^(?:(?:qual|quanto) (?:foi |e )?|mostre )?(?:risco(?: estimado)?|var(?: diario)?(?: 99%)?|limite (?:estimado|risco))$|^(?:perda|retorno) (?:superou|ultrapassou) (?:limite(?: estimado)?|var)$/],
+    ['screen',/^(?:(?:qual|como) (?:e |foi )?|mostre )?(?:scanner|triagem|resultado (?:scanner|triagem))$|^(?:que|porque) (?:scanner (?:deu esse resultado|destacou)|(?:apareceu|entrou) (?:scanner|triagem)|sinais (?:divergem|conflitam))$/]
+  ];
+  const match=intents.find(([,pattern])=>phrase.match(pattern)?.[0]===phrase);
+  if(!match) return explain('Consigo consultar o fechamento ajustado, o limite de risco e a ficha do scanner. Experimente “Como fechou PETR4?” ou escolha uma pergunta guiada.');
+  const topic=match[0];
+  if(!date) return consultSnapshot(run,topic,asset);
+  if(topic!=='close') return explain('Para risco e scanner, a consulta disponível é a do último relatório salvo.');
+  const row=run.history?.find(r=>r.date===date);
+  if(!Number.isFinite(row?.[asset])) return explain('Sem fechamento válido para esse ativo na data informada.');
+  return consultSnapshot({...run,history:[row]},topic,asset);
+}
+
 function setupCopilot(run) {
   const get=id=>document.getElementById(id);
-  function show(){
-    const result=consultSnapshot(run,get('copilot-topic').value,get('copilot-asset').value);
+  function display(result){
     get('copilot-answer').textContent=result.text;
     get('copilot-source').textContent=result.source?result.source+' · '+result.date.split('-').reverse().join('/')+' · '+run.run:'';
     const link=get('copilot-link');
     link.hidden=!result.page;
     if(result.page) link.href='#'+result.page;
   }
-  get('copilot-asset').onchange=show;get('copilot-topic').onchange=show;show();
+  function guided(){
+    get('copilot-input').value='';
+    display(consultSnapshot(run,get('copilot-topic').value,get('copilot-asset').value));
+  }
+  get('copilot-form').onsubmit=event=>{
+    event.preventDefault();
+    display(consultQuestion(run,get('copilot-input').value,get('copilot-asset').value));
+  };
+  get('copilot-asset').onchange=guided;
+  get('copilot-topic').onchange=guided;
+  guided();
 }
-if(typeof module!=='undefined' && module.exports) module.exports={consultSnapshot};
+if(typeof module!=='undefined' && module.exports) module.exports={consultSnapshot,consultQuestion};

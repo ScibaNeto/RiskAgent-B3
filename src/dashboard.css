@@ -31,3 +31,4 @@ section h2{font:normal clamp(30px,3.4vw,46px)/1.12 Georgia,serif}.positive{color
 #scan-cards article{border-radius:9px;background:#151518}pre{overflow-wrap:anywhere}button,input,select{font-family:inherit}
 @media(max-width:800px){.mast{height:auto;display:block;padding-top:15px}.nav-inner{padding:10px 0;gap:6px}.nav-inner a{padding:6px 8px}.intro{min-height:180px}.intro canvas{width:34%;opacity:.75}.intro>div{max-width:68%}}
 @media(max-width:500px){.intro{min-height:182px}.intro h1{font-size:49px;max-width:6.8em}#when{font-size:12px}.intro canvas{width:31%}.watch-head{margin-bottom:8px}.brief{padding:18px}main:not(.overview-active) .intro{min-height:145px}}
+#copilot-form{margin:24px 0 12px}.copilot-query{display:flex;gap:8px;flex-wrap:wrap}.copilot-query input{flex:1 1 240px;min-width:0}.copilot-query button{background:var(--brand);color:#151517;border:0;border-radius:7px;padding:8px 16px;cursor:pointer;font-weight:600}

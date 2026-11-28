@@ -198,3 +198,7 @@ Scanner de PETR4 e VALE3 integrado com risco, tendência, contexto, previsões e
 ## Marco 7 em andamento · Consultas locais
 
 A aba Copilot consulta fechamento ajustado, risco e triagem para PETR4 e VALE3 com fonte, data e execução. Perguntas guiadas e respostas determinísticas funcionam offline. Integração generativa, perguntas livres e recuperação de documentos seguem pendentes.
+
+### Marco 7 · Segunda entrega do Copilot
+
+O formulário local interpreta perguntas sobre fechamento, risco e triagem para PETR4 e VALE3. Aceita data explícita para fechamento e remete à execução de origem. Reconhecimento por regras, sem uso de LLM. Consulta aberta a documentos e integração generativa permanecem pendentes.
