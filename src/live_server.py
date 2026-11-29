@@ -3,6 +3,7 @@ import subprocess
 import threading
 import time
 import webbrowser
+from urllib.parse import parse_qs, urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .live_market import LiveMarket
@@ -29,9 +30,41 @@ def create_server(page, archive, port, consult=answer):
         def reply(self, status, **fields):
             self.send_content(status, json.dumps(fields).encode(), "application/json")
 
+        def dashboard(self):
+            html = page.read_text(encoding="utf8")
+            data, _ = json.JSONDecoder().raw_decode(html.split("const run=", 1)[1])
+            return data
+
+        def reports(self):
+            try:
+                data = self.dashboard()
+                catalog = data["reports"]
+                route = urlsplit(self.path)
+                params = parse_qs(route.query, keep_blank_values=True)
+                if set(params) - {"snapshot"}:
+                    return self.reply(400, error="Parâmetro desconhecido.")
+                if "snapshot" in params and params["snapshot"] != [data["snapshot"]]:
+                    return self.reply(409, error="O relatório mudou. Recarregue o painel.")
+                if route.path == "/api/v1/runs":
+                    runs = [{key: report[key] for key in ("run", "created", "coverage")}
+                            for report in catalog.values()]
+                    return self.reply(200, snapshot=data["snapshot"], active_run=data["run"], runs=runs)
+                parts = route.path.split("/")
+                if len(parts) == 7 and parts[5] == "assets":
+                    report = catalog.get(parts[4])
+                    if report and parts[6] in report["assets"]:
+                        return self.reply(200, snapshot=data["snapshot"], run=report["run"],
+                                          created=report["created"], coverage=report["coverage"],
+                                          asset=parts[6], **report["assets"][parts[6]])
+                self.reply(404, error="Execução ou ativo desconhecido.")
+            except (OSError, KeyError, ValueError, TypeError, IndexError):
+                self.reply(503, error="Catálogo indisponível. Gere o painel novamente.")
+
         def do_GET(self):
             if self.path == "/":
                 self.send_content(200, page.read_bytes(), "text/html; charset=utf-8")
+            elif self.path.partition("?")[0] == "/api/v1/runs" or self.path.startswith("/api/v1/runs/"):
+                self.reports()
             elif self.path == "/api/petr4":
                 self.reply(200, **market.snapshot())
             else:
@@ -70,8 +103,7 @@ def create_server(page, archive, port, consult=answer):
                 if time.monotonic() < next_request:
                     return self.reply(429, error="Aguarde dois segundos antes de consultar novamente.")
                 # The dashboard is atomically replaced by painel.build, even during a refresh.
-                html = page.read_text(encoding="utf8")
-                data, _ = json.JSONDecoder().raw_decode(html.split("const run=", 1)[1])
+                data = self.dashboard()
                 if not data.get("snapshot") or data["snapshot"] != query["snapshot"]:
                     return self.reply(409, error="O painel mudou. Atualize a página para usar os dados novos.")
                 next_request = time.monotonic() + 2

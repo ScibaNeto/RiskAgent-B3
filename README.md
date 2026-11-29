@@ -133,3 +133,14 @@ No Windows x64, execute na raiz do projeto. O primeiro comando baixa e verifica 
 ```
 
 Abra **Copilot**, escreva “Qual a receita da Petrobras e a meta Selic?” e clique em **Consultar com IA**. Cada resultado traz a data a que se refere e a fonte para conferência. Para uma pergunta histórica como “Como fechou PETR4 em 24/11/2026?”, use **Consultar painel**. [Escopo e verificações do Copilot](docs/ACEITE_MARCO_7.md).
+
+## Consultar execuções arquivadas
+
+Abra a aba **Execuções** no painel. Escolha o horário do relatório (Brasília) e a ação. A ficha apresenta fechamento ajustado, retorno logarítmico e limite diário estimado pelo VaR de 99%. Cada linha indica origem, unidade e tipo de resultado. O pregão e a cobertura se referem à execução escolhida. O histórico funciona tanto no arquivo HTML quanto no modo ao vivo.
+
+No modo ao vivo, o link **Abrir dados desta ficha em JSON** mostra o mesmo registro. A API oferece duas consultas locais de leitura:
+
+- `GET /api/v1/runs` lista as execuções e a identificação do snapshot do painel.
+- `GET /api/v1/runs/{run}/assets/{asset}` recupera a ficha de PETR4 ou VALE3. Acrescente `?snapshot={snapshot}` para exigir a versão que estava aberta. A resposta 409 indica que o painel foi regenerado.
+
+Um valor indisponível aparece como `null` na API. Os avisos da ficha explicam lacunas de cobertura e a ausência de dados verificáveis.

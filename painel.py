@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 from src.b3_sessions import session_prices
+from src.run_reports import run_catalog
 from src.known_prices import snapshot_prices
 from src.market_data import atomic_bytes
 
@@ -69,8 +70,10 @@ def build(runs, output):
     template = template.replace("/*PRICE_AVERAGE*/", (ROOT / "src" / "price_average.js").read_text(encoding="utf8"))
     template = template.replace("/*ASSET_VIEW*/", (ROOT / "src" / "asset_view.js").read_text(encoding="utf8"))
     template = template.replace("/*PORTFOLIO_LAB*/", (ROOT / "src" / "portfolio_lab.js").read_text(encoding="utf8"))
-    for marker, filename in (("/*DASHBOARD_CSS*/", "dashboard.css"), ("/*DASHBOARD_JS*/", "dashboard.js"), ("/*COPILOT_JS*/", "copilot.js")):
+    for marker, filename in (("/*DASHBOARD_CSS*/", "dashboard.css"), ("/*DASHBOARD_JS*/", "dashboard.js"), ("/*COPILOT_JS*/", "copilot.js"),
+                             ("/*REPORT_VIEW*/", "report_view.js")):
         template = template.replace(marker, (ROOT / "src" / filename).read_text(encoding="utf8"))
+    data["reports"] = run_catalog(runs)
     # Context may refresh while the underlying risk run keeps the same identifier.
     identity = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
     data["snapshot"] = hashlib.sha256(identity).hexdigest()

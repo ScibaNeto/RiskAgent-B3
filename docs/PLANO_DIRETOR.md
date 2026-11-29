@@ -206,3 +206,11 @@ O formulário local interpreta perguntas sobre fechamento, risco e triagem para 
 ## Marco 7 · Aceite da etapa 2 do Copilot local em 29/11/2026
 
 O componente 13 recupera evidências do relatório por pergunta escrita, com seleção de fontes por um modelo local. O componente 14 ganhou testes da seleção, do isolamento entre snapshots e dos limites de inferência. O componente 15 oferece a consulta com IA na aba Copilot. O quadro dos demais componentes segue na [revisão da primeira integração](REVISAO_MARCOS_1_A_6.md). [Critérios, fontes cobertas e resultados da etapa 2](ACEITE_MARCO_7.md).
+
+## Marco 8 · Plataforma local para consultar execuções
+
+Em 29/11/2026, a aba **Execuções** e a API local passaram a disponibilizar a ficha de PETR4 e VALE3 por execução arquivada. O seletor desta aba controla apenas a ficha histórica. As demais abas continuam vinculadas à execução principal do painel. Das 11 execuções listadas nesta instalação, as anteriores aos snapshots verificáveis exibem a limitação no lugar das métricas.
+
+O aceite da plataforma para esse recorte exige correspondência com os arquivos do pregão escolhido, fonte, data, unidade, distinção entre observado, realizado e estimado, além do estado de cobertura. Conferimos diretamente os 12 valores das duas ações nas duas execuções mais recentes. Para PETR4, o fechamento ajustado passou de R$ 40,55 no pregão de 24/11 para R$ 43,19 no de 26/11. O Edge renderizou a ficha de 26/11 com cobertura parcial. A suíte passou em 95 testes Python e nos quatro arquivos de testes JavaScript. Os testes incluem troca de execução, ação ausente, preço com hash divergente e consulta a um painel substituído.
+
+No roteiro dos 15 componentes avançaram o 12 (explicação da origem e do tipo das métricas), o 14 (verificação de consistência entre fichas e API) e o 15 (plataforma local). Para os demais, valem os estados da [revisão dos Marcos 1 a 6](REVISAO_MARCOS_1_A_6.md) e do [aceite do Copilot](ACEITE_MARCO_7.md). O próximo marco é o 9, automação pós-pregão e monitoramento.
