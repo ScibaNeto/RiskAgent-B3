@@ -115,17 +115,43 @@ def history(root, source, cutoff):
     return dict(record=None, failure=latest_error)
 
 
+# Cadência local de consulta, independente da frequência de divulgação da série.
+INTERVALS = {"cvm": 24, "bcb": 12, "ipca": 24, "usd": 6, "ibge": 3}
+
+
+# Tolerâncias operacionais em dias corridos. Não são calendários de publicação.
+MAX_AGE_DAYS = {"cvm": 160, "bcb": 10, "ipca": 62, "usd": 7, "ibge": 10}
+
+
+def observation_date(source, record):
+    if not record:
+        return None
+    data = record["data"]
+    if source == "ibge":
+        return data[0]["published"][:10]
+    return data["period"] if source == "cvm" else data["date"]
+
+
+def next_check(source, latest):
+    attempt = latest["failure"] or latest["record"]
+    if not attempt:
+        return None
+    delay = timedelta(minutes=30) if latest["failure"] else timedelta(hours=INTERVALS[source])
+    return datetime.fromisoformat(attempt["known"]) + delay
+
+
 def refresh(root=STORE, download=fetch, force=False):
     from filelock import FileLock
     root.mkdir(parents=True, exist_ok=True)
+    results = {}
     with FileLock(str(root/".update.lock"), timeout=120):
         for source, url in urls(datetime.now(timezone.utc)).items():
             now = datetime.now(timezone.utc)
             latest = history(root, source, now)
-            if not force and latest["record"] and not latest["failure"]:
-                known = datetime.fromisoformat(latest["record"]["known"]).astimezone(BR)
-                if known.date() == now.astimezone(BR).date():
-                    continue
+            due = next_check(source, latest)
+            if not force and due and now < due:
+                results[source] = "aguardando nova tentativa" if latest["failure"] else "dentro do intervalo"
+                continue
             item = dict(source=source, url=url)
             try:
                 raw = download(url)
@@ -147,6 +173,8 @@ def refresh(root=STORE, download=fetch, force=False):
             with tempfile.NamedTemporaryFile(mode="w", encoding="utf8", dir=folder, delete=False) as tmp:
                 json.dump(item,tmp,ensure_ascii=False,allow_nan=False)
             os.replace(tmp.name,folder/(now.strftime("%Y%m%dT%H%M%S%fZ")+".json"))
+            results[source] = "falhou" if item.get("error") else "consultada"
+    return results
 
 
 def technical(rows):

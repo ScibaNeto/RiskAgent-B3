@@ -1,0 +1,51 @@
+{
+  "started": "2026-11-29T19:03:56.860237+00:00",
+  "session": "2026-11-27",
+  "stages": {
+    "contexto": "ok",
+    "preços e risco": "ok",
+    "previsões": "ok",
+    "painel": "ok"
+  },
+  "sources": {
+    "cvm": {
+      "observation": "2026-09-30",
+      "check": "dentro do intervalo",
+      "known": "2026-11-29T03:26:15.388486+00:00",
+      "error": null,
+      "next_check": "2026-11-30T03:26:15.388486+00:00"
+    },
+    "bcb": {
+      "observation": "2026-11-29",
+      "check": "consultada",
+      "known": "2026-11-29T19:03:57.294080+00:00",
+      "error": null,
+      "next_check": "2026-11-30T07:03:57.294080+00:00"
+    },
+    "usd": {
+      "observation": "2026-11-27",
+      "check": "consultada",
+      "known": "2026-11-29T19:03:57.403665+00:00",
+      "error": null,
+      "next_check": "2026-11-30T01:03:57.403665+00:00"
+    },
+    "ipca": {
+      "observation": "2026-10-01",
+      "check": "dentro do intervalo",
+      "known": "2026-11-29T03:26:15.701166+00:00",
+      "error": null,
+      "next_check": "2026-11-30T03:26:15.701166+00:00"
+    },
+    "ibge": {
+      "observation": "2026-11-27",
+      "check": "consultada",
+      "known": "2026-11-29T19:03:57.588100+00:00",
+      "error": null,
+      "next_check": "2026-11-29T22:03:57.588100+00:00"
+    }
+  },
+  "alerts": [],
+  "risk_run": "run_20261129T032625_989969Z",
+  "prices": "reutilizada",
+  "finished": "2026-11-29T19:04:10.650350+00:00"
+}

@@ -144,3 +144,17 @@ No modo ao vivo, o link **Abrir dados desta ficha em JSON** mostra o mesmo regis
 - `GET /api/v1/runs/{run}/assets/{asset}` recupera a ficha de PETR4 ou VALE3. Acrescente `?snapshot={snapshot}` para exigir a versão que estava aberta. A resposta 409 indica que o painel foi regenerado.
 
 Um valor indisponível aparece como `null` na API. Os avisos da ficha explicam lacunas de cobertura e a ausência de dados verificáveis.
+
+## Atualização pós-pregão e monitoramento
+
+Na raiz do projeto, execute uma vez:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.daily_update
+```
+
+Com `--watch`, o processo verifica a cada 30 minutos qual foi o último pregão encerrado no calendário BVMF. Deixe o terminal aberto enquanto quiser acompanhar a rotina. O painel em modo ao vivo e o processo de atualização têm comandos independentes. Recarregue a aba **Execuções** para ver a última tentativa publicada, a data de referência das fontes e os alertas. O painel é um retrato da publicação. Se a geração dele falhar, o diagnóstico mais recente fica no arquivo JSON da tentativa em `outputs/operations/<pregão>/`.
+
+Preços e risco usam o cache validado do pregão quando disponível. Cada fonte de contexto tem um intervalo próprio de consulta. Falhas de fonte preservam a última versão válida e permitem nova tentativa após 30 minutos. A aba identifica ausência, atraso e consulta de fonte mesmo quando o preço já está atualizado. A cobertura histórica parcial aparece na ficha do ativo.
+
+O comando `.\.venv\Scripts\python.exe -m src.model_registry` mostra a versão do código e seu histórico prospectivo por horizonte. Uma aprovação explícita com `--approve SHA256` exige, em cada um dos quatro horizontes, ao menos 60 previsões com resultado verificado e erro de Brier médio inferior ao da referência nas mesmas datas. O Brier mede o erro da probabilidade de alta; menor é melhor. Os 60 resultados são um critério operacional desta integração e podem incluir períodos sobrepostos. Apenas emissões feitas após o fechamento de origem e antes da abertura seguinte são elegíveis. A aprovação se aplica às novas emissões da versão avaliada e fica registrada em `outputs/prediction/approvals/`.

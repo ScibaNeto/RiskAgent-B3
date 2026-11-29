@@ -24,6 +24,7 @@
 <div class="filters"><label>Execução <select id="report-run"></select></label><label>Ação <select id="report-asset"><option>PETR4</option><option>VALE3</option></select></label></div>
 <div aria-live="polite"><p id="report-status"></p><ul id="report-notes"></ul><div id="report-metrics"></div></div>
 <small id="report-origin"></small><p><a id="report-api" hidden>Abrir dados desta ficha em JSON</a></p></section>
+<section data-page="execucoes"><h2>Atualização pós-pregão</h2><p id="ops-summary"></p><ul id="ops-alerts"></ul><details><summary>Fontes e avaliação do modelo</summary><ul id="ops-sources"></ul><p id="ops-model"></p></details></section>
 <section id="copilot"><h2>Consulte os dados do painel</h2><p>Pergunte sobre PETR4 ou VALE3. Para consultar outro pregão, inclua a data do fechamento no formato dia/mês/ano.</p>
 <div class="filters"><label>Ativo<select id="copilot-asset"><option>PETR4</option><option>VALE3</option></select></label><label>Pergunta guiada<select id="copilot-topic"><option value="close">Qual foi o fechamento ajustado?</option><option value="risk">A perda ultrapassou o limite estimado?</option><option value="screen">Por que o scanner deu esse resultado?</option></select></label></div>
 <form id="copilot-form"><label for="copilot-input">Sua pergunta</label><div class="copilot-query"><input id="copilot-input" type="text" maxlength="300" placeholder="Como fechou PETR4 em 24/11/2026?" required><button type="submit">Consultar painel</button><button type="submit" id="copilot-model">Consultar com IA</button></div></form>
@@ -177,7 +178,7 @@ const sealed=run.prospective;
 el('pred-live').textContent=sealed?'Registro de '+new Date(sealed.issued).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+' (Brasília), com preços até '+sealed.origin+'. '+sealed.settled+' de '+sealed.total+' resultados apurados.'+(sealed.after_next_open?' O pregão seguinte já havia aberto na emissão.':''):'Ainda não há emissão registrada.';
 if(sealed)for(const row of sealed.forecasts){
   const li=document.createElement('li');
-  li.textContent=row.horizon+' pregão(ões) · até '+row.target+' · chance experimental de alta '+fmt(100*row.model)+' (referência '+fmt(100*row.baseline)+') · retorno estimado '+fmt(row.point)+' · faixa histórica estimada de 80%: '+fmt(row.q10)+' a '+fmt(row.q90)+'.';
+  li.textContent=row.horizon+' pregão(ões) · até '+row.target+' · chance '+(sealed.model_status==='approved'?'':'experimental ')+'de alta '+fmt(100*row.model)+' (referência '+fmt(100*row.baseline)+') · retorno estimado '+fmt(row.point)+' · faixa histórica estimada de 80%: '+fmt(row.q10)+' a '+fmt(row.q90)+'.';
   el('pred-issued').append(li);
 }
 el('pred-outcomes').textContent=sealed?.outcomes?.length?sealed.outcomes.map(r=>r.origin+' → '+r.target+' ('+r.horizon+' pregões): '+fmt(100*r.model)+' de chance de alta, retorno estimado '+fmt(r.point)+', realizado '+fmt(r.actual_pct)+'.').join(' '):'Aguardando fechamentos e apuração pela rotina diária.';
@@ -193,7 +194,7 @@ for(const c of scan.cards){
   for(const reason of [...c.missing,...c.conflicts])line(reason);
   if(c.momentum!=null)line('Em 20 pregões: '+fmt(c.momentum)+' no preço ajustado e '+num(c.relative,2)+' pontos percentuais em relação ao Ibovespa.');
   if(c.var!=null)line('No último pregão: retorno logarítmico de '+fmt(c.realized)+' e limite diário de risco (VaR 99%) de '+fmt(c.var)+'.');
-  line('Cobertura do histórico: '+c.history_quality+'. '+(c.forecast?'Previsão experimental para '+localDate(c.forecast.target)+': '+fmt(100*c.forecast.model)+' de chance de alta.':'Sem previsão de direção vinculada a esta execução para o ativo.'));
+  line('Cobertura do histórico: '+c.history_quality+'. '+(c.forecast?'Previsão '+(c.forecast.model_status==='approved'?'aprovada':'experimental')+' para '+localDate(c.forecast.target)+': '+fmt(100*c.forecast.model)+' de chance de alta.':'Sem previsão de direção vinculada a esta execução para o ativo.'));
   const fund=run.context.cvm?.record;
   line(c.asset==='PETR4' && fund?'Petrobras: margem líquida consolidada de '+fmt(fund.data.margin)+' até '+localDate(fund.data.period)+'.'+(run.context.cvm.failure?' A última consulta falhou.':''):'Fundamentos específicos indisponíveis nesta ficha.');
   el('scan-cards').append(box);
@@ -207,5 +208,22 @@ setupPortfolioLab(run.history);
 setupCopilot(run);
 /*REPORT_VIEW*/
 setupRunReports(run);
+const operation = run.operation;
+el('ops-summary').textContent = operation
+  ? 'Última tentativa para o pregão de ' + localDate(operation.session) + ' · ' + new Date(operation.started).toLocaleString('pt-BR', {timeZone:'America/Sao_Paulo'}) + ' (Brasília).'
+  : 'Ainda não há tentativa registrada pela rotina pós-pregão.';
+function operationLine(id, text) {
+  const item = document.createElement('li');
+  item.textContent = text;
+  el(id).append(item);
+}
+if(operation) {
+  for(const alert of operation.alerts) operationLine('ops-alerts',alert);
+  if(operation.prices) operationLine('ops-sources','Base de preços e risco: ' + operation.prices + '.');
+  for(const [name, source] of Object.entries(operation.sources))
+    operationLine('ops-sources',name.toUpperCase() + ' · ' + source.check + (source.observation ? ' · referência ' + localDate(source.observation) : '') + (source.error ? ' · ' + source.error : ''));
+}
+el('ops-model').textContent = (run.model_review.eligible ? 'Modelo elegível para revisão humana.' : 'O modelo ainda não atende aos critérios de aprovação.') +
+  ' Previsões avaliáveis por horizonte: ' + Object.entries(run.model_review.horizons).map(([h, r]) => h + ' pregão(ões): ' + r.n).join(' · ') + '.';
 /*DASHBOARD_JS*/
 </script></html>

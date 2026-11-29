@@ -11,6 +11,7 @@ from pathlib import Path
 import pandas as pd
 from src.b3_sessions import session_prices
 from src.run_reports import run_catalog
+from src.model_registry import model_version, review
 from src.known_prices import snapshot_prices
 from src.market_data import atomic_bytes
 
@@ -74,6 +75,9 @@ def build(runs, output):
                              ("/*REPORT_VIEW*/", "report_view.js")):
         template = template.replace(marker, (ROOT / "src" / filename).read_text(encoding="utf8"))
     data["reports"] = run_catalog(runs)
+    attempts = sorted((ROOT / "outputs/operations").glob("*/*.json"))
+    data["operation"] = json.loads(attempts[-1].read_text(encoding="utf8")) if attempts else None
+    data["model_review"] = review(ROOT / "outputs/prediction", model_version())
     # Context may refresh while the underlying risk run keeps the same identifier.
     identity = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
     data["snapshot"] = hashlib.sha256(identity).hexdigest()

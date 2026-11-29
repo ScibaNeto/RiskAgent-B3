@@ -1,0 +1,343 @@
+{
+  "schema_version": 2,
+  "python_version": "3.14.5",
+  "source_sha256": {
+    "b3_sessions.py": "fa5275597939d7179396de221c60a642765a94e7e2dd5011be64b16ab9da16a0",
+    "daily_update.py": "d09f67c2ba17cec115ebd10f33abf5dd31df621b5db1f46e34ba7d58ea30cffb",
+    "data_manifest.py": "89806e39a26db1c08f4e1dec09b4b2e176b0ba88f5604ff1015461b1459bcf84",
+    "factor_stress.py": "c1fa04fa19101edb7cfcdb1ce4f428345bb922a244c6389566e50bc0bdede7d2",
+    "gap_sensitivity.py": "9e96c6037703861840f713729065928bf7ca3f2305f684d9b68a0f6b3a131e79",
+    "known_prices.py": "3fe28ad4a8d94af2a56390991626326ab921b84dbbe0705f7d531823b05a09c4",
+    "live_market.py": "1f2ff926c0e869ac055ec68393e3218466d0a13e29a84fb3d22073f3c91773ef",
+    "live_server.py": "0166a76f52f228d2088f326c40662a68183dfe897cd5bcac93687ae0520f4aa7",
+    "local_copilot.py": "af366435e0820f52854201273a2aa6f0d6c95cb03795f286a9da186e25bbf37a",
+    "market_context.py": "4bcdd6fd9064f4976de8978592c5828363029f3f9ba8e5970cd76717ba499262",
+    "market_data.py": "96fb50121065b8cc333e55e11401ea141541c8bc09579634512e8d18bf9c1f16",
+    "model_registry.py": "2af2b6defbd400af61073cc5066033ecc627ff3f028cbc1c69c9ab546a6de7d6",
+    "opportunity.py": "921d8d25dc091a3a1a77a34dce6442ad54421a28cd1e1cc723607e6f81cb82fc",
+    "phase2_risk_engine.py": "f9f238f60980f7d689476df2f3739234a772160f9a13cbab7b504c7e9a392ea8",
+    "phase2_risk_engine_v2.py": "0a387f437501d62d01015865a1712feb6d25c657f772b2d284935afc257f630c",
+    "prediction.py": "703dcc0331b6a38fa94fb33cf12fcd83d8dd8ba92b43e5735687ab77bcee906e",
+    "prospective.py": "69ff357ac1ce58d727a0d2d704317f497fd1659075473dff835597e3d5271ce7",
+    "risk_extensions.py": "848a3c616bd82c4e9281e42f7d4628a754797c74ea9e5c60a056f09e508f568a",
+    "run_reports.py": "60b2734488647098e291239cd2c27da224baa25179a06e109e6be61283842718",
+    "setup_copilot.py": "7f1eaf523752d70dae67d55393dc916c238e805ae7e1ab52ac79428740973fa7",
+    "var_baseline.py": "064a72f74877bfd98d5f5e2ca7331009b3ec1631fb35e5a8a477653e19dc543b"
+  },
+  "run_id": "run_20261129T032625_989969Z",
+  "coverage_status": "partial",
+  "created_at_utc": "2026-11-29T03:26:43.069523+00:00",
+  "settings": {
+    "alpha": 0.01,
+    "window": 1000,
+    "min_test_obs": 250,
+    "garch_refit_every": 20,
+    "portfolio_weights": {
+      "PETR4": 0.5,
+      "VALE3": 0.5
+    },
+    "factor_fx_reference_sha256": "cab43a26aed233c286e247a983e1538550f320fe8b34c41791b49808290483fa",
+    "var_tail_levels": [
+      0.05,
+      0.025,
+      0.01
+    ],
+    "gap_policy": "observed_returns_only"
+  },
+  "libraries": {
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "arch": "9.0.0",
+    "yfinance": "1.8.0",
+    "matplotlib": "3.11.2",
+    "exchange-calendars": "4.13.3",
+    "filelock": "3.32.7"
+  },
+  "assets": [
+    {
+      "asset": "PETR4",
+      "ticker": "PETR4.SA",
+      "provider": "Yahoo Finance",
+      "source_mode": "yahoo_finance_incremental+cache",
+      "start_date": "2010-01-04",
+      "end_date": "2026-11-27",
+      "price_count": 4191,
+      "return_count": 4188,
+      "collected_at_utc": "2026-11-29T03:26:33.511613+00:00",
+      "last_observation": "2026-11-27",
+      "price_type": "Close ajustado; auto_adjust=True",
+      "adjustment_convention": "Yahoo Finance ajusta Close para eventos corporativos",
+      "local_file": "C:\\Users\\joses\\Downloads\\riskagent-b3\\outputs\\phase2_1\\runs\\run_20261129T032625_989969Z\\inputs\\PETR4.csv",
+      "sha256": "4bbfbe6cb37fe09f169ecc22623d75d0f4bed2f43b70ba3c35ce4632a3af9fa7",
+      "quality": {
+        "calendar": "BVMF",
+        "as_of_utc": "2026-11-29T03:26:25.989969+00:00",
+        "last_completed_session": "2026-11-27",
+        "max_stale_sessions": 0,
+        "strict": true,
+        "offline": false,
+        "collected_at_utc": "2026-11-29T03:26:33.511613+00:00",
+        "provider_attempts": [
+          {
+            "start": "2026-11-21",
+            "attempt": 1,
+            "checks": {
+              "rows": 5,
+              "invalid_or_intraday_dates": 0,
+              "future_dates": 0,
+              "null_or_nonfinite_prices": 0,
+              "nonpositive_prices": 0,
+              "duplicate_dates": 0,
+              "out_of_order": false,
+              "invalid_rows": 0
+            },
+            "excluded_dates": []
+          }
+        ],
+        "asset": "PETR4",
+        "quarantine": [],
+        "provider": "Yahoo Finance",
+        "requested_symbol": "PETR4.SA",
+        "cache_checks": {
+          "rows": 4199,
+          "invalid_or_intraday_dates": 0,
+          "future_dates": 0,
+          "null_or_nonfinite_prices": 0,
+          "nonpositive_prices": 0,
+          "duplicate_dates": 0,
+          "out_of_order": false,
+          "invalid_rows": 0
+        },
+        "overlap_revisions": [],
+        "provider_status": "valido",
+        "coverage_status": "partial",
+        "freshness": "atualizado",
+        "completeness": "incompleto",
+        "stale_sessions": 0,
+        "missing_sessions": [
+          "2012-02-22",
+          "2020-11-20"
+        ],
+        "excluded_dates": [
+          "2017-06-15",
+          "2017-09-07",
+          "2017-10-12",
+          "2017-11-02",
+          "2017-11-15",
+          "2017-11-20",
+          "2017-12-25",
+          "2017-12-29",
+          "2018-01-25"
+        ],
+        "missing_before_first_price": 0,
+        "extreme_return_dates": [
+          "2016-03-03",
+          "2017-05-18",
+          "2018-05-28",
+          "2018-06-01",
+          "2020-03-09",
+          "2020-03-12",
+          "2020-03-13",
+          "2020-03-16",
+          "2021-02-22"
+        ],
+        "source_mode": "yahoo_finance_incremental+cache",
+        "sha256": "4bbfbe6cb37fe09f169ecc22623d75d0f4bed2f43b70ba3c35ce4632a3af9fa7",
+        "snapshot": "inputs/PETR4.csv"
+      },
+      "validation": {
+        "status": "passed",
+        "null_prices": 0,
+        "nonpositive_prices": 0,
+        "duplicate_dates": 0,
+        "dates_ordered": true,
+        "nonfinite_returns": 0,
+        "returns_abs_over_15pct": 9
+      }
+    },
+    {
+      "asset": "VALE3",
+      "ticker": "VALE3.SA",
+      "provider": "Yahoo Finance",
+      "source_mode": "yahoo_finance_incremental+cache",
+      "start_date": "2010-01-04",
+      "end_date": "2026-11-27",
+      "price_count": 4191,
+      "return_count": 4188,
+      "collected_at_utc": "2026-11-29T03:26:38.200894+00:00",
+      "last_observation": "2026-11-27",
+      "price_type": "Close ajustado; auto_adjust=True",
+      "adjustment_convention": "Yahoo Finance ajusta Close para eventos corporativos",
+      "local_file": "C:\\Users\\joses\\Downloads\\riskagent-b3\\outputs\\phase2_1\\runs\\run_20261129T032625_989969Z\\inputs\\VALE3.csv",
+      "sha256": "0b245774be5159a32786a06654e273c8e5390daf66f48e1bb24143eba0044ba0",
+      "quality": {
+        "calendar": "BVMF",
+        "as_of_utc": "2026-11-29T03:26:25.989969+00:00",
+        "last_completed_session": "2026-11-27",
+        "max_stale_sessions": 0,
+        "strict": true,
+        "offline": false,
+        "collected_at_utc": "2026-11-29T03:26:38.200894+00:00",
+        "provider_attempts": [
+          {
+            "start": "2026-11-21",
+            "attempt": 1,
+            "checks": {
+              "rows": 5,
+              "invalid_or_intraday_dates": 0,
+              "future_dates": 0,
+              "null_or_nonfinite_prices": 0,
+              "nonpositive_prices": 0,
+              "duplicate_dates": 0,
+              "out_of_order": false,
+              "invalid_rows": 0
+            },
+            "excluded_dates": []
+          }
+        ],
+        "asset": "VALE3",
+        "quarantine": [],
+        "provider": "Yahoo Finance",
+        "requested_symbol": "VALE3.SA",
+        "cache_checks": {
+          "rows": 4199,
+          "invalid_or_intraday_dates": 0,
+          "future_dates": 0,
+          "null_or_nonfinite_prices": 0,
+          "nonpositive_prices": 0,
+          "duplicate_dates": 0,
+          "out_of_order": false,
+          "invalid_rows": 0
+        },
+        "overlap_revisions": [],
+        "provider_status": "valido",
+        "coverage_status": "partial",
+        "freshness": "atualizado",
+        "completeness": "incompleto",
+        "stale_sessions": 0,
+        "missing_sessions": [
+          "2012-02-22",
+          "2020-11-20"
+        ],
+        "excluded_dates": [
+          "2017-06-15",
+          "2017-09-07",
+          "2017-10-12",
+          "2017-11-02",
+          "2017-11-15",
+          "2017-11-20",
+          "2017-12-25",
+          "2017-12-29",
+          "2018-01-25"
+        ],
+        "missing_before_first_price": 0,
+        "extreme_return_dates": [
+          "2016-03-08",
+          "2019-01-28",
+          "2020-03-09",
+          "2020-03-10",
+          "2020-03-13"
+        ],
+        "source_mode": "yahoo_finance_incremental+cache",
+        "sha256": "0b245774be5159a32786a06654e273c8e5390daf66f48e1bb24143eba0044ba0",
+        "snapshot": "inputs/VALE3.csv"
+      },
+      "validation": {
+        "status": "passed",
+        "null_prices": 0,
+        "nonpositive_prices": 0,
+        "duplicate_dates": 0,
+        "dates_ordered": true,
+        "nonfinite_returns": 0,
+        "returns_abs_over_15pct": 5
+      }
+    },
+    {
+      "asset": "IBOV",
+      "ticker": "^BVSP",
+      "provider": "Yahoo Finance",
+      "source_mode": "yahoo_finance_incremental+cache",
+      "start_date": "2010-01-04",
+      "end_date": "2026-11-27",
+      "price_count": 4190,
+      "return_count": 4186,
+      "collected_at_utc": "2026-11-29T03:26:42.850218+00:00",
+      "last_observation": "2026-11-27",
+      "price_type": "Close ajustado; auto_adjust=True",
+      "adjustment_convention": "Yahoo Finance ajusta Close para eventos corporativos",
+      "local_file": "C:\\Users\\joses\\Downloads\\riskagent-b3\\outputs\\phase2_1\\runs\\run_20261129T032625_989969Z\\inputs\\IBOV.csv",
+      "sha256": "54326bd339f69011f8bf3a1e7a038168be71faf4f86c5b323adc8a7d36834a82",
+      "quality": {
+        "calendar": "BVMF",
+        "as_of_utc": "2026-11-29T03:26:25.989969+00:00",
+        "last_completed_session": "2026-11-27",
+        "max_stale_sessions": 0,
+        "strict": true,
+        "offline": false,
+        "collected_at_utc": "2026-11-29T03:26:42.850218+00:00",
+        "provider_attempts": [
+          {
+            "start": "2026-11-21",
+            "attempt": 1,
+            "checks": {
+              "rows": 5,
+              "invalid_or_intraday_dates": 0,
+              "future_dates": 0,
+              "null_or_nonfinite_prices": 0,
+              "nonpositive_prices": 0,
+              "duplicate_dates": 0,
+              "out_of_order": false,
+              "invalid_rows": 0
+            },
+            "excluded_dates": []
+          }
+        ],
+        "asset": "IBOV",
+        "quarantine": [],
+        "provider": "Yahoo Finance",
+        "requested_symbol": "^BVSP",
+        "cache_checks": {
+          "rows": 4190,
+          "invalid_or_intraday_dates": 0,
+          "future_dates": 0,
+          "null_or_nonfinite_prices": 0,
+          "nonpositive_prices": 0,
+          "duplicate_dates": 0,
+          "out_of_order": false,
+          "invalid_rows": 0
+        },
+        "overlap_revisions": [],
+        "provider_status": "valido",
+        "coverage_status": "partial",
+        "freshness": "atualizado",
+        "completeness": "incompleto",
+        "stale_sessions": 0,
+        "missing_sessions": [
+          "2012-01-02",
+          "2012-02-22",
+          "2020-11-20"
+        ],
+        "excluded_dates": [
+          "2017-12-29"
+        ],
+        "missing_before_first_price": 0,
+        "extreme_return_dates": [
+          "2020-03-12"
+        ],
+        "source_mode": "yahoo_finance_incremental+cache",
+        "sha256": "54326bd339f69011f8bf3a1e7a038168be71faf4f86c5b323adc8a7d36834a82",
+        "snapshot": "inputs/IBOV.csv"
+      },
+      "validation": {
+        "status": "passed",
+        "null_prices": 0,
+        "nonpositive_prices": 0,
+        "duplicate_dates": 0,
+        "dates_ordered": true,
+        "nonfinite_returns": 0,
+        "returns_abs_over_15pct": 1
+      }
+    }
+  ]
+}

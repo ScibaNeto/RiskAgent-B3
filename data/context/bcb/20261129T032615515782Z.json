@@ -1,0 +1,1 @@
+{"source": "bcb", "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial=20%2F10%2F2026&dataFinal=29%2F11%2F2026", "source_sha256": "30ec63e21e3699206d387869b58aa0fc3fd75f0dca6be8f640ae51e44d66f1cc", "data": {"date": "2026-11-29", "rate": 13.75}, "known": "2026-11-29T03:26:15.515782+00:00"}

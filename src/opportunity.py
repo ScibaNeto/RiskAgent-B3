@@ -46,10 +46,13 @@ def scan(data, quality, risk_rows, cutoff):
                 and pd.notna(pd.to_datetime(sealed.get("issued"),utc=True,errors="coerce"))
                 and pd.to_datetime(sealed.get("issued"),utc=True,errors="coerce")<=now):
             forecast = next((f for f in sealed["forecasts"] if f["horizon"]==1), None)
+        if forecast:
+            forecast = dict(forecast, model_status=sealed.get("model_status", "experimental"))
         if forecast and (not finite(forecast.get("model")) or not 0<=forecast["model"]<=1):
             forecast = None
         if forecast and momentum is not None and (forecast["model"]-.5)*momentum<0:
-            conflicts.append("A previsão experimental de um pregão diverge da direção histórica de 20 pregões.")
+            status = "aprovada" if forecast["model_status"] == "approved" else "experimental"
+            conflicts.append(f"A previsão {status} de um pregão diverge da direção histórica de 20 pregões.")
         label = ("Dados insuficientes" if missing else "Sinais conflitantes" if conflicts
                  else "Para pesquisa" if momentum>0 and relative>0 else "Sem destaque")
         cards.append(dict(asset=asset,status=label,missing=missing,conflicts=conflicts,

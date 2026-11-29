@@ -8,6 +8,7 @@ import pandas as pd
 from filelock import FileLock
 
 from .b3_sessions import _schedule, session_prices
+from .model_registry import approved, model_version
 from .known_prices import snapshot_prices
 from .market_data import write_json
 from .prediction import HORIZONS, design, examples, fit_fold
@@ -60,8 +61,11 @@ def maintain(root, history, run, now=None):
         if issued >= future.iloc[0].close:
             return
         path.parent.mkdir(exist_ok=True)
+        version = model_version()
+        status = "approved" if approved(root, version) else "experimental"
         write_json(path,dict(origin=str(origin.date()),issued=issued.isoformat(),run=run,
-                   after_next_open=bool(issued>=future.iloc[0].open),forecasts=rows))
+                   after_next_open=bool(issued>=future.iloc[0].open),forecasts=rows,
+                   model_status=status, model_sha256=version))
 
 
 def report(root):
