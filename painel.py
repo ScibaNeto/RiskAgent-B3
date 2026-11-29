@@ -1,6 +1,7 @@
 """Gera e abre o painel de risco da execução local mais recente."""
 import argparse
 import csv
+import hashlib
 import json
 import webbrowser
 from datetime import datetime, timezone
@@ -70,6 +71,9 @@ def build(runs, output):
     template = template.replace("/*PORTFOLIO_LAB*/", (ROOT / "src" / "portfolio_lab.js").read_text(encoding="utf8"))
     for marker, filename in (("/*DASHBOARD_CSS*/", "dashboard.css"), ("/*DASHBOARD_JS*/", "dashboard.js"), ("/*COPILOT_JS*/", "copilot.js")):
         template = template.replace(marker, (ROOT / "src" / filename).read_text(encoding="utf8"))
+    # Context may refresh while the underlying risk run keeps the same identifier.
+    identity = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+    data["snapshot"] = hashlib.sha256(identity).hexdigest()
     payload = json.dumps(data, ensure_ascii=True).replace("<", "\\u003c")
     output.parent.mkdir(parents=True, exist_ok=True)
     atomic_bytes(output, template.replace("/*RUN_DATA*/", payload).encode("utf8"))

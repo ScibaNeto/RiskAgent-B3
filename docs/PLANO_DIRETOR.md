@@ -202,3 +202,7 @@ A aba Copilot consulta fechamento ajustado, risco e triagem para PETR4 e VALE3 c
 ### Marco 7 · Segunda entrega do Copilot
 
 O formulário local interpreta perguntas sobre fechamento, risco e triagem para PETR4 e VALE3. Aceita data explícita para fechamento e remete à execução de origem. Reconhecimento por regras, sem uso de LLM. Consulta aberta a documentos e integração generativa permanecem pendentes.
+
+## Marco 7 · Aceite da etapa 2 do Copilot local em 29/11/2026
+
+O componente 13 recupera evidências do relatório por pergunta escrita, com seleção de fontes por um modelo local. O componente 14 ganhou testes da seleção, do isolamento entre snapshots e dos limites de inferência. O componente 15 oferece a consulta com IA na aba Copilot. O quadro dos demais componentes segue na [revisão da primeira integração](REVISAO_MARCOS_1_A_6.md). [Critérios, fontes cobertas e resultados da etapa 2](ACEITE_MARCO_7.md).

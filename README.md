@@ -122,3 +122,14 @@ Abra "entregas/outputs/Painel-Marco-5.html" e procure Laboratório de carteiras.
 ## Scanner de oportunidades
 
 Abra entregas/outputs/Painel-Marco-6.html para consultar a primeira integração. A rotina diária regenera o painel local; atualize a página para ler o novo relatório. [Resultados e revisão dos seis marcos](docs/REVISAO_MARCOS_1_A_6.md).
+
+## Consultar o relatório com o Copilot
+
+No Windows x64, execute na raiz do projeto. O primeiro comando baixa e verifica o modelo local e o motor de inferência. Ele só precisa ser executado uma vez por instalação.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.setup_copilot
+.\.venv\Scripts\python.exe painel.py --ao-vivo
+```
+
+Abra **Copilot**, escreva “Qual a receita da Petrobras e a meta Selic?” e clique em **Consultar com IA**. Cada resultado traz a data a que se refere e a fonte para conferência. Para uma pergunta histórica como “Como fechou PETR4 em 24/11/2026?”, use **Consultar painel**. [Escopo e verificações do Copilot](docs/ACEITE_MARCO_7.md).

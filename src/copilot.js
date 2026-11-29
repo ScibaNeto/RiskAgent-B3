@@ -64,9 +64,27 @@ function consultQuestion(run, question, selectedAsset) {
   return consultSnapshot({...run,history:[row]},topic,asset);
 }
 
+function citationUrl(raw) {
+  if(['#overview','#risco','#scanner'].includes(raw)) return raw;
+  try {
+    const url = new URL(raw);
+    if(url.protocol === 'https:' && ['dados.cvm.gov.br','api.bcb.gov.br','agenciadenoticias.ibge.gov.br'].includes(url.hostname)
+       && !url.username && !url.password && !url.port) return url.href;
+  } catch {}
+  return null;
+}
+
 function setupCopilot(run) {
   const get=id=>document.getElementById(id);
+  let generation = 0;
+  const live = location.protocol === 'http:' && location.hostname === '127.0.0.1';
+  get('copilot-model').disabled = !live;
+  get('copilot-help').textContent = live
+    ? 'A IA consulta o relatório salvo. Experimente “Qual foi a receita da Petrobras?” ou “Qual é a meta Selic?”.'
+    : 'Para consultar documentos com IA, inicie o painel com painel.py --ao-vivo. As consultas do painel funcionam aqui.';
   function display(result){
+    generation++;
+    get('copilot-evidence').replaceChildren();
     get('copilot-answer').textContent=result.text;
     get('copilot-source').textContent=result.source?result.source+' · '+result.date.split('-').reverse().join('/')+' · '+run.run:'';
     const link=get('copilot-link');
@@ -79,10 +97,51 @@ function setupCopilot(run) {
   }
   get('copilot-form').onsubmit=event=>{
     event.preventDefault();
-    display(consultQuestion(run,get('copilot-input').value,get('copilot-asset').value));
+    const question = get('copilot-input').value;
+    const asset = get('copilot-asset').value;
+    if(event.submitter?.id === 'copilot-model' && live) {
+      queryModel(question, asset);
+    } else {
+      display(consultQuestion(run,question,asset));
+    }
   };
+  async function queryModel(question, asset) {
+    display({text:'Consultando as fontes do relatório…'});
+    const request = generation;
+    try {
+      const response = await fetch('/api/copilot', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({snapshot:run.snapshot,question,asset})
+      });
+      const result = await response.json();
+      if(request !== generation) return;
+      if(!response.ok) throw new Error(result.error || 'Consulta indisponível.');
+      if(result.snapshot !== run.snapshot || result.run !== run.run) throw new Error('Atualize a página para consultar este relatório.');
+      display({text:result.items.length ? 'Dados encontrados no relatório' : 'Sem evidência para responder a essa pergunta no relatório.'});
+      const container = get('copilot-evidence');
+      for(const item of result.items) {
+        const paragraph = document.createElement('p');
+        paragraph.append(item.text + ' ');
+        const url = citationUrl(item.url);
+        const citation = document.createElement(url ? 'a' : 'span');
+        if(url) citation.href = url;
+        citation.textContent = item.source + ' · ' + item.date.split('-').reverse().join('/');
+        paragraph.append(citation);
+        if(item.known) paragraph.append(' · Coleta: ' + item.known);
+        container.append(paragraph);
+      }
+      if(result.missing.length) {
+        const limitation = document.createElement('p');
+        limitation.textContent = 'Sem evidência recuperada para: ' + result.missing.join(', ') + '.';
+        container.append(limitation);
+      }
+      get('copilot-source').textContent = [result.model, result.run].filter(Boolean).join(' · ');
+    } catch(error) {
+      if(request === generation) display({text:error.message || 'Serviço local indisponível.'});
+    }
+  }
   get('copilot-asset').onchange=guided;
   get('copilot-topic').onchange=guided;
   guided();
 }
-if(typeof module!=='undefined' && module.exports) module.exports={consultSnapshot,consultQuestion};
+if(typeof module!=='undefined' && module.exports) module.exports={consultSnapshot,consultQuestion,citationUrl};

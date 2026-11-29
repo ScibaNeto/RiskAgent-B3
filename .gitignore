@@ -7,3 +7,4 @@ outputs/painel/
 /data/context/raw/
 /outputs/prediction/.lock
 /outputs/phase2_1/runs/.daily.lock
+/.copilot/
