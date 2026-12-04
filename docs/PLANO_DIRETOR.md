@@ -224,3 +224,7 @@ O painel em **Execuções → Atualização pós-pregão** mostra qual tentativa
 A primeira versão identificada ao emitir previsões ainda tem zero resultados elegíveis. A previsão anterior ao versionamento continua disponível no livro histórico. Foram adotados como critérios operacionais de revisão 60 resultados prospectivos por horizonte e Brier médio melhor que a referência nos quatro horizontes. A passagem a aprovado exige decisão explícita vinculada ao hash. Os períodos podem se sobrepor. Ainda será necessário acompanhar o desempenho real ao longo do tempo.
 
 Passaram 98 testes Python e os quatro arquivos de teste JavaScript. No roadmap dos 15 componentes avançaram 1 (coleta), 3 (registro e apuração de previsões), 14 (monitoramento e aprovação) e 15 (painel). Os demais seguem com o estado documentado nos marcos anteriores. O próximo é o Marco 10, demonstração integrada e reprodução em ambiente limpo.
+
+## Marco 10 · Demonstração integrada de 27/11/2026
+
+O comando `python -m src.replay` reconstrói o caso de referência a partir de uma instalação limpa. O painel, os cálculos de risco e a previsão retrospectiva usam as funções da plataforma. As previsões já emitidas e seus resultados são recuperados das versões arquivadas. Os componentes 1 (dados), 14 (validação e MLOps) e 15 (plataforma) passaram a ter uma referência executável no Git. A avaliação prospectiva do componente 3 continua aberta. As coberturas dos demais componentes estão registradas nos marcos anteriores. [Critérios, reprodução, desempenho e limites](ACEITE_MARCO_10.md).

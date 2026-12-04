@@ -158,3 +158,17 @@ Com `--watch`, o processo verifica a cada 30 minutos qual foi o último pregão 
 Preços e risco usam o cache validado do pregão quando disponível. Cada fonte de contexto tem um intervalo próprio de consulta. Falhas de fonte preservam a última versão válida e permitem nova tentativa após 30 minutos. A aba identifica ausência, atraso e consulta de fonte mesmo quando o preço já está atualizado. A cobertura histórica parcial aparece na ficha do ativo.
 
 O comando `.\.venv\Scripts\python.exe -m src.model_registry` mostra a versão do código e seu histórico prospectivo por horizonte. Uma aprovação explícita com `--approve SHA256` exige, em cada um dos quatro horizontes, ao menos 60 previsões com resultado verificado e erro de Brier médio inferior ao da referência nas mesmas datas. O Brier mede o erro da probabilidade de alta; menor é melhor. Os 60 resultados são um critério operacional desta integração e podem incluir períodos sobrepostos. Apenas emissões feitas após o fechamento de origem e antes da abertura seguinte são elegíveis. A aprovação se aplica às novas emissões da versão avaliada e fica registrada em `outputs/prediction/approvals/`.
+
+## Reproduzir a demonstração do Marco 10
+
+Para conferir o pregão de 27/11/2026 em uma cópia limpa da branch, abra o PowerShell na raiz do repositório. No Windows x64 com Python 3.14.5, crie um ambiente separado e instale as versões usadas na análise:
+
+```powershell
+py -3.14 -m venv .venv-replay
+.\.venv-replay\Scripts\python.exe -m pip install -r requirements-replay-win-py314.txt
+.\.venv-replay\Scripts\python.exe -m src.replay
+```
+
+O primeiro download requer internet. Depois da instalação, a reprodução usa dados locais. Quando terminar, abra o `painel.html` no caminho impresso. A pasta `outputs/replay/<tentativa>/` também traz o relatório de risco, as tabelas e `verificacao.json`. Este último só é criado depois que todas as comparações passam. Para voltar ao painel diário, execute `painel.py` como de costume.
+
+O pregão do exemplo permanece fixo. O código reconstrói preços, risco, indicadores e avaliação histórica das previsões. Para reproduzir o que já era conhecido naquele momento, ele lê do arquivo as divulgações econômicas, as previsões emitidas e o primeiro resultado apurado. [Aceite e limites da demonstração](docs/ACEITE_MARCO_10.md).
