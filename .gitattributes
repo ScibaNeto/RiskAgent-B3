@@ -1,2 +1,8 @@
 data/reference/bcb_sgs_1_2023_2024.json -text
 outputs/phase2_1/runs/run_20261129T032625_989969Z/inputs/*.csv -text
+# A versão histórica do modelo usa os bytes de trabalho destes três arquivos.
+src/b3_sessions.py text eol=lf
+src/prediction.py text eol=lf
+src/prospective.py text eol=crlf
+# A apuração referencia o hash dos bytes da previsão emitida.
+outputs/prediction/**/forecast.json text eol=lf

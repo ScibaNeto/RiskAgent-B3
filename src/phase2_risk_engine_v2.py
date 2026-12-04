@@ -840,6 +840,19 @@ def write_report(
     report_path.write_text("\n".join(lines), encoding="utf-8")
 
 
+def risk_settings():
+    return {
+        "alpha": ALPHA,
+        "window": WINDOW,
+        "min_test_obs": MIN_TEST_OBS,
+        "garch_refit_every": GARCH_REFIT_EVERY,
+        "portfolio_weights": PORTFOLIO_WEIGHTS,
+        "factor_fx_reference_sha256": DIGEST,
+        "var_tail_levels": [.05, .025, ALPHA],
+        "gap_policy": "observed_returns_only",
+    }
+
+
 def main() -> None:
     global OUTPUT_DIR
     parser = argparse.ArgumentParser(description="RiskAgent B3 - Fase 2.1")
@@ -879,16 +892,7 @@ def main() -> None:
         input_records={asset: data.record for asset, data in inputs.items()},
         data_directory=DATA_DIR,
         sources=DATA_SOURCES,
-        settings={
-            "alpha": ALPHA,
-            "window": WINDOW,
-            "min_test_obs": MIN_TEST_OBS,
-            "garch_refit_every": GARCH_REFIT_EVERY,
-            "portfolio_weights": PORTFOLIO_WEIGHTS,
-            "factor_fx_reference_sha256": DIGEST,
-            "var_tail_levels": [.05, .025, ALPHA],
-            "gap_policy": "observed_returns_only",
-        },
+        settings=risk_settings(),
     )
 
     analyze(returns, price_series)
