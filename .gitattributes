@@ -1,1 +1,2 @@
 data/reference/bcb_sgs_1_2023_2024.json -text
+outputs/phase2_1/runs/run_20261129T032625_989969Z/inputs/*.csv -text

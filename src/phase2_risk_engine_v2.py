@@ -546,10 +546,11 @@ def _normalise_model(value: Any) -> str:
     return str(value)
 
 
-def compare_phase1_phase2(phase2_metrics: pd.DataFrame) -> pd.DataFrame:
-    """Compara p-valores de Kupiec da Fase 1 e da Fase 2 quando o CSV existe."""
-    phase1_runs = sorted((ROOT / "outputs" / "phase1" / "runs").glob("*/resultados_var.csv"))
-    phase1_path = phase1_runs[-1] if phase1_runs else ROOT / "outputs" / "resultados_var.csv"
+def compare_phase1_phase2(phase2_metrics: pd.DataFrame, phase1_path=None) -> pd.DataFrame:
+    """Compara os resultados de risco ao arquivo correspondente da Fase 1."""
+    if phase1_path is None:
+        phase1_runs = sorted((ROOT / "outputs" / "phase1" / "runs").glob("*/resultados_var.csv"))
+        phase1_path = phase1_runs[-1] if phase1_runs else ROOT / "outputs" / "resultados_var.csv"
     if not phase1_path.exists():
         LOG.warning("CSV da Fase 1 nao encontrado em %s; comparacao sera ignorada.", phase1_path)
         return pd.DataFrame()
@@ -890,6 +891,11 @@ def main() -> None:
         },
     )
 
+    analyze(returns, price_series)
+
+
+def analyze(returns, price_series, phase1_path=None):
+    """Calcula as tabelas, gráficos e relatório a partir de preços e retornos já validados."""
     save_portfolio_weights()
 
     forecast_tables: list[pd.DataFrame] = []
@@ -931,7 +937,7 @@ def main() -> None:
     )
     period_metrics.to_csv(OUTPUT_DIR / "phase2_period_metrics.csv", index=False, float_format="%.8f")
 
-    phase_comparison = compare_phase1_phase2(metrics)
+    phase_comparison = compare_phase1_phase2(metrics, phase1_path)
     if not phase_comparison.empty:
         phase_comparison.to_csv(OUTPUT_DIR / "phase2_phase1_comparison.csv", index=False, float_format="%.8f")
 

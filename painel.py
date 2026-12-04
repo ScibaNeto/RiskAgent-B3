@@ -37,7 +37,8 @@ def asset_history(run, manifest):
     return json.loads(frame.to_json(orient="records", date_format="iso", double_precision=10))
 
 
-def build(runs, output):
+def build(runs, output, *, cutoff=None, outputs=None):
+    outputs = ROOT / "outputs" if outputs is None else outputs
     required = ["manifest.json", "phase2_2_tail.csv", "phase2_3_stress.csv", "phase2_report.md"]
     for run in sorted(runs.glob("run_*"), reverse=True):
         if all((run / name).is_file() for name in required):
@@ -48,7 +49,7 @@ def build(runs, output):
     data = {"run": run.name, "created": manifest["created_at_utc"],
             "tail": read_rows(run / required[1]), "stress": read_rows(run / required[2]),
             "history": asset_history(run, manifest), "coverage": manifest["coverage_status"]}
-    cutoff = datetime.now(timezone.utc)
+    cutoff = cutoff or datetime.now(timezone.utc)
     data["context"] = {source: market_context.history(market_context.STORE, source, cutoff)
                        for source in market_context.PARSERS}
     data["technical"] = market_context.technical(data["history"])
@@ -57,7 +58,7 @@ def build(runs, output):
         data["prediction"] = data["horizons"][1]
     except ValueError as exc:
         data["prediction"] = {"error": str(exc)}
-    data["prospective"] = prospective.report(ROOT / "outputs/prediction")
+    data["prospective"] = prospective.report(outputs / "prediction")
     day = data["history"][-1]["date"] if data["history"] else None
     quality = {entry["asset"]: entry.get("quality", {}) for entry in manifest["assets"]}
     data["scanner"] = opportunity.scan(data, quality, opportunity.latest_risks(run, day), cutoff)
@@ -75,9 +76,9 @@ def build(runs, output):
                              ("/*REPORT_VIEW*/", "report_view.js")):
         template = template.replace(marker, (ROOT / "src" / filename).read_text(encoding="utf8"))
     data["reports"] = run_catalog(runs)
-    attempts = sorted((ROOT / "outputs/operations").glob("*/*.json"))
+    attempts = sorted((outputs / "operations").glob("*/*.json"))
     data["operation"] = json.loads(attempts[-1].read_text(encoding="utf8")) if attempts else None
-    data["model_review"] = review(ROOT / "outputs/prediction", model_version())
+    data["model_review"] = review(outputs / "prediction", model_version())
     # Context may refresh while the underlying risk run keeps the same identifier.
     identity = json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
     data["snapshot"] = hashlib.sha256(identity).hexdigest()

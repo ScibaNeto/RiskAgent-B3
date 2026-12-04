@@ -8,3 +8,7 @@ outputs/painel/
 /outputs/prediction/.lock
 /outputs/phase2_1/runs/.daily.lock
 /.copilot/
+
+# Snapshot de referência usado no replay offline do Marco 10.
+!outputs/phase2_1/runs/run_20261129T032625_989969Z/inputs/
+/outputs/replay/
